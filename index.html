@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vishnu — Builder & Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#1a1a18;
+    --paper:#f1ede4;
+    --bg:#0d0d0c;
+    --accent:#ff5a1f;
+    --olive:#6b7060;
+    --line: rgba(241,237,228,0.14);
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--paper);
+    font-family:'Fraunces',serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent); color:#0d0d0c;}
+
+  .mono{font-family:'Space Mono',monospace;}
+  a{color:inherit; text-decoration:none;}
+
+  /* ───── NAV ───── */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:26px 6vw;
+    font-family:'Space Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    mix-blend-mode:difference;
+  }
+  nav .nav-links{display:flex; gap:28px;}
+  nav a{opacity:0.7; transition:opacity .25s;}
+  nav a:hover{opacity:1;}
+
+  /* ───── HERO ───── */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:0 6vw;
+    position:relative;
+  }
+  .hero-tag{
+    font-family:'Space Mono',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-tag::before{
+    content:''; width:7px; height:7px; border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 12px var(--accent);
+    animation:blink 2s infinite ease-in-out;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+  h1.title{
+    font-weight:500;
+    font-size:clamp(2.8rem, 9vw, 7.2rem);
+    line-height:0.96;
+    letter-spacing:-0.01em;
+    max-width:18ch;
+  }
+  h1.title em{
+    font-style:italic;
+    font-weight:300;
+    color:var(--olive);
+  }
+  .hero-sub{
+    margin-top:30px;
+    max-width:46ch;
+    font-size:clamp(1rem,1.6vw,1.25rem);
+    color:rgba(241,237,228,0.65);
+    line-height:1.55;
+    font-weight:300;
+  }
+  .hero-meta{
+    margin-top:48px;
+    display:flex; gap:40px; flex-wrap:wrap;
+  }
+  .hero-meta div{font-family:'Space Mono',monospace;}
+  .hero-meta .num{font-size:1.6rem; color:var(--paper);}
+  .hero-meta .lbl{font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(241,237,228,0.4); margin-top:4px;}
+
+  .scroll-cue{
+    position:absolute; bottom:40px; left:6vw;
+    font-family:'Space Mono',monospace;
+    font-size:0.68rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:rgba(241,237,228,0.35);
+    display:flex; align-items:center; gap:10px;
+  }
+  .scroll-cue::after{
+    content:''; width:1px; height:32px; background:rgba(241,237,228,0.35);
+    animation:scrollLine 2s infinite ease-in-out;
+  }
+  @keyframes scrollLine{0%{transform:scaleY(0); transform-origin:top;}50%{transform:scaleY(1); transform-origin:top;}50.01%{transform-origin:bottom;}100%{transform:scaleY(0); transform-origin:bottom;}}
+
+  /* ───── SECTION ───── */
+  section{padding:130px 6vw;}
+  .section-head{
+    display:flex; align-items:baseline; gap:18px;
+    margin-bottom:64px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:28px;
+  }
+  .section-num{
+    font-family:'Space Mono',monospace;
+    font-size:0.75rem;
+    color:var(--accent);
+    letter-spacing:0.15em;
+  }
+  .section-title{
+    font-size:clamp(1.8rem,3.6vw,2.6rem);
+    font-weight:500;
+  }
+
+  /* ───── SERVICES GRID ───── */
+  .services-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap:36px;
+    margin-bottom:80px;
+  }
+  .service-card{
+    background:linear-gradient(135deg, rgba(20,18,15,0.7) 0%, rgba(10,8,5,0.9) 100%);
+    border:1px solid var(--line);
+    padding:48px 36px;
+    border-radius:3px;
+    transition: all .3s cubic-bezier(0.16, 1, 0.3, 1);
+    position:relative;
+  }
+  .service-card:hover{
+    background:linear-gradient(135deg, rgba(30,25,18,0.85) 0%, rgba(15,10,5,0.95) 100%);
+    border-color:rgba(255,90,31,0.4);
+    transform:translateY(-8px);
+    box-shadow:0 20px 50px rgba(255,90,31,0.15);
+  }
+  .service-icon{
+    font-size:2.4rem;
+    margin-bottom:20px;
+  }
+  .service-card h3{
+    font-size:1.6rem;
+    font-weight:500;
+    margin-bottom:14px;
+    color:var(--paper);
+  }
+  .service-card p{
+    font-size:1rem;
+    font-weight:300;
+    line-height:1.65;
+    color:rgba(241,237,228,0.7);
+  }
+
+  /* ───── PROJECTS ───── */
+  .project-entry{
+    display:grid;
+    grid-template-columns: 90px 1fr 220px;
+    gap:36px;
+    padding:38px 0;
+    border-bottom:1px solid var(--line);
+    align-items:start;
+    transition: padding .3s ease;
+  }
+  .project-entry:hover{ background: rgba(255,90,31,0.03); }
+  .proj-id{
+    font-family:'Space Mono',monospace;
+    font-size:0.95rem;
+    color:rgba(241,237,228,0.35);
+    padding-top:6px;
+  }
+  .proj-body h3{
+    font-size:clamp(1.4rem,2.4vw,1.9rem);
+    font-weight:500;
+    margin-bottom:10px;
+  }
+  .proj-body p{
+    color:rgba(241,237,228,0.6);
+    font-weight:300;
+    line-height:1.6;
+    max-width:56ch;
+    font-size:1.02rem;
+  }
+  .proj-tags{
+    margin-top:16px;
+    display:flex; gap:10px; flex-wrap:wrap;
+  }
+  .proj-tags span{
+    font-family:'Space Mono',monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--olive);
+    border:1px solid rgba(107,112,96,0.4);
+    padding:4px 10px;
+    border-radius:2px;
+  }
+  .proj-stats{
+    font-family:'Space Mono',monospace;
+    font-size:0.78rem;
+    color:rgba(241,237,228,0.45);
+    text-align:right;
+    padding-top:6px;
+    line-height:1.9;
+  }
+  .proj-stats b{color:var(--paper); font-weight:700;}
+
+  /* ───── CLIENT WORK ───── */
+  .client-showcase{
+    background:linear-gradient(135deg, rgba(25,20,15,0.8) 0%, rgba(12,8,3,0.95) 100%);
+    border:1px solid rgba(255,90,31,0.2);
+    padding:60px 50px;
+    border-radius:4px;
+    margin-top:60px;
+  }
+  .client-header{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:48px;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--line);
+  }
+  .client-title{
+    font-size:1.8rem;
+    font-weight:500;
+  }
+  .client-badge{
+    font-family:'Space Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .card-preview{
+    display:flex; justify-content:space-between; gap:40px; flex-wrap:wrap;
+    margin-bottom:36px;
+  }
+  .card-front{
+    width:340px;
+    height:200px;
+    background:linear-gradient(135deg, #ff5a1f 0%, #e8400d 100%);
+    border-radius:8px;
+    padding:24px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    box-shadow:0 20px 50px rgba(255,90,31,0.3);
+    color:#0d0d0c;
+  }
+  .card-front .name{font-size:1.4rem; font-weight:600;}
+  .card-front .title{font-size:0.9rem; opacity:0.85;}
+  .card-front .contact{font-size:0.75rem; font-family:'Space Mono',monospace; letter-spacing:0.08em;}
+  .card-info{
+    max-width:560px;
+  }
+  .card-info h4{
+    font-size:1.1rem;
+    margin-bottom:12px;
+    color:var(--accent);
+  }
+  .card-info p{
+    font-size:1rem;
+    font-weight:300;
+    line-height:1.65;
+    color:rgba(241,237,228,0.7);
+    margin-bottom:14px;
+  }
+  .clients-note{
+    font-family:'Space Mono',monospace;
+    font-size:0.85rem;
+    color:rgba(241,237,228,0.5);
+    margin-top:20px;
+    padding-top:20px;
+    border-top:1px solid rgba(241,237,228,0.1);
+  }
+
+  @media(max-width:780px){
+    .project-entry{grid-template-columns: 1fr; gap:14px;}
+    .proj-stats{text-align:left;}
+    .card-preview{flex-direction:column;}
+    .card-front{width:100%;}
+  }
+
+  /* ───── ABOUT / STACK ───── */
+  .about-grid{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap:80px;
+  }
+  .about-text p{
+    font-size:clamp(1.1rem,1.8vw,1.4rem);
+    font-weight:300;
+    line-height:1.65;
+    color:rgba(241,237,228,0.85);
+    margin-bottom:24px;
+  }
+  .about-text strong{ color:var(--accent); font-weight:500; font-style:italic;}
+
+  .stack-list{
+    display:flex; flex-direction:column; gap:0;
+  }
+  .stack-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+    font-family:'Space Mono',monospace;
+  }
+  .stack-row .name{font-size:0.95rem; letter-spacing:0.04em;}
+  .stack-row .bar-bg{
+    flex:1; height:2px; background:rgba(241,237,228,0.1); margin:0 20px; position:relative;
+  }
+  .stack-row .bar-fill{
+    position:absolute; top:0; left:0; height:100%; background:var(--accent);
+  }
+  .stack-row .pct{font-size:0.78rem; color:rgba(241,237,228,0.45); width:36px; text-align:right;}
+
+  @media(max-width:780px){ .about-grid{grid-template-columns:1fr; gap:50px;} }
+
+  /* ───── CONTACT ───── */
+  .contact{text-align:left;}
+  .contact h2{
+    font-size:clamp(2.4rem,7vw,5rem);
+    font-weight:500;
+    line-height:1.04;
+    max-width:16ch;
+  }
+  .contact h2 em{font-style:italic; color:var(--olive); font-weight:300;}
+  .contact-links{
+    margin-top:50px;
+    display:flex; gap:0; flex-wrap:wrap;
+  }
+  .contact-links a{
+    font-family:'Space Mono',monospace;
+    font-size:0.85rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:16px 30px;
+    border:1px solid var(--line);
+    border-left:none;
+    transition: all .25s ease;
+  }
+  .contact-links a:first-child{border-left:1px solid var(--line);}
+  .contact-links a:hover{
+    background:var(--accent);
+    color:#0d0d0c;
+    border-color:var(--accent);
+  }
+
+  footer{
+    padding:30px 6vw 40px;
+    display:flex; justify-content:space-between;
+    font-family:'Space Mono',monospace;
+    font-size:0.68rem;
+    letter-spacing:0.1em;
+    color:rgba(241,237,228,0.3);
+    text-transform:uppercase;
+    border-top:1px solid var(--line);
+  }
+
+  /* reveal on scroll */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+    .hero-tag::before, .scroll-cue::after{animation:none;}
+    .service-card:hover{transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span>VISHNU</span>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-tag">Status: Open for Work</div>
+  <h1 class="title">I design & build <em>modern experiences.</em></h1>
+  <p class="hero-sub">16, Chennai. Web designer + developer building clean, responsive sites and interfaces for small businesses. Figma to code, all custom, all intentional.</p>
+  <div class="hero-meta">
+    <div><div class="num mono">6</div><div class="lbl">Projects built</div></div>
+    <div><div class="num mono">3</div><div class="lbl">Client projects</div></div>
+    <div><div class="num mono">~60</div><div class="lbl">Days learning</div></div>
+  </div>
+  <div class="scroll-cue">Scroll</div>
+</header>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-head">
+    <span class="section-num mono">01</span>
+    <span class="section-title">What I Offer</span>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon">💻</div>
+      <h3>Web Design</h3>
+      <p>Clean, responsive websites for small businesses. From concept to deployment — I handle design, development, and everything in between. Fast, modern, intentional.</p>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🎨</div>
+      <h3>UI/UX Design</h3>
+      <p>Beautiful interfaces that feel good to use. Whether it's a landing page, app screen, or custom dashboard — designed in Figma, built with attention to detail.</p>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🚀</div>
+      <h3>Landing Pages</h3>
+      <p>High-converting landing pages designed to engage and convert. Clean copy, compelling visuals, and optimized for mobile. Perfect for launching products or promoting services.</p>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">👤</div>
+      <h3>Portfolio Sites</h3>
+      <p>Showcase your work with a custom portfolio site. Built to highlight your best projects with clean navigation and professional aesthetics that reflect your unique style.</p>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">📱</div>
+      <h3>App Design</h3>
+      <p>Design beautiful, functional interfaces for mobile and web apps. From wireframes to high-fidelity mockups in Figma, I create experiences that users love.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WORK / PROJECTS -->
+<section id="work">
+  <div class="section-head">
+    <span class="section-num mono">02</span>
+    <span class="section-title">Build Log</span>
+  </div>
+
+  <div class="project-entry reveal">
+    <div class="proj-id mono">007</div>
+    <div class="proj-body">
+      <h3>Personal Portfolio Site — In Progress</h3>
+      <p>A clean, modern personal portfolio inspired by minimalist design principles. Figma design + early-stage coding with smooth animations and responsive layout. Still being refined but showcases personal brand and projects with intentional typography and whitespace.</p>
+      <div class="proj-tags"><span>Figma</span><span>HTML</span><span>CSS</span><span>In Progress</span><span>Minimalist</span></div>
+    </div>
+    <div class="proj-stats mono">WIP<br>Design → Code<br>Polishing</div>
+  </div>
+
+  <div class="project-entry reveal">
+    <div class="proj-id mono">006</div>
+    <div class="proj-body">
+      <h3>Formula 1 — Championship Edition</h3>
+      <p>A full game-menu system built from scratch — constructor select, driver-profile creation, save state, custom sound design, and keyboard navigation. Old-money gold-on-black aesthetic, built in pure HTML/CSS/JS.</p>
+      <div class="proj-tags"><span>HTML</span><span>CSS</span><span>JS</span><span>Web Audio API</span><span>localStorage</span></div>
+    </div>
+    <div class="proj-stats mono">v<b>3.0.2</b><br>3 screens<br>~900 LOC</div>
+  </div>
+
+  <div class="project-entry reveal">
+    <div class="proj-id mono">005</div>
+    <div class="proj-body">
+      <h3>Quote Generator</h3>
+      <p>Interactive quote display system with random quote fetching, smooth animations, and clean minimal UI. Built with vanilla JS, API integration, and responsive design. Generates new quotes on demand with a simple, elegant interface.</p>
+      <div class="proj-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>API</span><span>Responsive</span></div>
+    </div>
+    <div class="proj-stats mono">Live<br>Interactive<br>Fully deployed</div>
+  </div>
+
+  <div class="project-entry reveal">
+    <div class="proj-id mono">004</div>
+    <div class="proj-body">
+      <h3>Music Collection UI</h3>
+      <p>Designed in Figma, then rebuilt as a working dark-theme music app interface — artist cards, gradient overlays, responsive grid — taken from static mockup to functioning CSS.</p>
+      <div class="proj-tags"><span>Figma</span><span>HTML</span><span>CSS</span><span>Responsive</span></div>
+    </div>
+    <div class="proj-stats mono">Figma → Code<br>CodePen Live</div>
+  </div>
+
+  <div class="project-entry reveal">
+    <div class="proj-id mono">003</div>
+    <div class="proj-body">
+      <h3>F1 Monaco Race Screen</h3>
+      <p>First real UI design exercise — a circuit-themed "upcoming race" screen exploring gradient overlays, image layering, and typography for a motorsport context.</p>
+      <div class="proj-tags"><span>Figma</span><span>UI Design</span><span>Typography</span></div>
+    </div>
+    <div class="proj-stats mono">Day 3<br>First Figma project</div>
+  </div>
+
+  <!-- CLIENT WORK -->
+  <div class="client-showcase reveal">
+    <div class="client-header">
+      <h3 class="client-title">Client Work — Business Cards</h3>
+      <span class="client-badge">+ 2 more delivered</span>
+    </div>
+    
+    <div class="card-preview">
+      <div class="card-front">
+        <div>
+          <div class="name">AMDHARAA</div>
+          <div class="title">Luxury Family Salon</div>
+        </div>
+        <div class="contact">hello@amdharaa.in<br>+91 97911 81064</div>
+      </div>
+      <div class="card-info">
+        <h4>Design Brief</h4>
+        <p>A premium business card for a luxury salon in Chennai. Signal orange accent on cream paper, clean typography, and room to breathe. Designed to reflect the salon's high-end positioning while staying minimal and elegant.</p>
+        <div class="clients-note">
+          ✓ Delivered to 1 client<br>
+          ✓ 2 additional designs completed for other businesses<br>
+          Print-ready files, fully customizable
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-head">
+    <span class="section-num mono">03</span>
+    <span class="section-title">About</span>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm a Class 11 student in Chennai who spent this summer teaching myself to design and build interfaces — starting from <strong>zero Figma experience</strong> to shipping a fully animated game menu and working with real clients in a few weeks.</p>
+      <p>I learn fastest by building something I actually care about — usually that means <strong>F1, games, or tools that solve real problems</strong> — rather than following tutorials end-to-end.</p>
+      <p>Currently open for freelance work: small business websites, UI design, landing pages, and anything you need built clean and shipped fast.</p>
+    </div>
+    <div class="stack-list reveal">
+      <div class="stack-row"><span class="name">HTML / CSS</span><div class="bar-bg"><div class="bar-fill" style="width:90%"></div></div><span class="pct">90%</span></div>
+      <div class="stack-row"><span class="name">JavaScript</span><div class="bar-bg"><div class="bar-fill" style="width:75%"></div></div><span class="pct">75%</span></div>
+      <div class="stack-row"><span class="name">Figma / UI Design</span><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><span class="pct">80%</span></div>
+      <div class="stack-row"><span class="name">Responsive Design</span><div class="bar-bg"><div class="bar-fill" style="width:85%"></div></div><span class="pct">85%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <div class="section-head">
+    <span class="section-num mono">04</span>
+    <span class="section-title">Get in touch</span>
+  </div>
+  <h2 class="reveal">Got a project <em>worth building?</em></h2>
+  <div class="contact-links reveal">
+    <a href="mailto:Vishudev.v.m@gmail.com">Email</a>
+    <a href="https://instagram.com/vishhx4" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://github.com/Dev261052" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</section>
+
+<footer>
+  <span>Vishnu — Chennai, India</span>
+  <span>Summer 2026 · Building in public</span>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
