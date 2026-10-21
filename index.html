@@ -1,584 +1,468 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Vishnu — Builder & Designer</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-<style>
-  :root{
-    --ink:#1a1a18;
-    --paper:#f1ede4;
-    --bg:#0d0d0c;
-    --accent:#ff5a1f;
-    --olive:#6b7060;
-    --line: rgba(241,237,228,0.14);
-  }
-  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    background:var(--bg);
-    color:var(--paper);
-    font-family:'Fraunces',serif;
-    overflow-x:hidden;
-  }
-  ::selection{background:var(--accent); color:#0d0d0c;}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vishnu — student developer and web designer in Chennai, India. Explore web apps, interactive interfaces, and selected design work.">
+  <meta name="theme-color" content="#f3ead9">
+  <meta property="og:title" content="Vishnu — Designer & Developer">
+  <meta property="og:description" content="Selected web, UI, and software projects by Vishnu.">
+  <meta property="og:type" content="website">
+  <title>Vishnu — Web Designer &amp; Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17221d;
+      --paper: #f3ead9;
+      --paper-2: #e9ddc6;
+      --olive: #566646;
+      --olive-dark: #3f4f3b;
+      --coral: #c6654c;
+      --gold: #c49a5b;
+      --line: rgba(23, 34, 29, .18);
+      --serif: 'Cinzel', Georgia, serif;
+      --sans: 'DM Sans', Arial, sans-serif;
+      --shadow: 0 18px 40px rgba(23, 34, 29, .12);
+    }
 
-  .mono{font-family:'Space Mono',monospace;}
-  a{color:inherit; text-decoration:none;}
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); line-height: 1.6; background-image: radial-gradient(rgba(23,34,29,.09) .6px, transparent .6px); background-size: 5px 5px; }
+    .ambient-field { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: .95; }
+    .ambient-field::before { content: ''; position: absolute; inset: -12%; background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(198,101,76,.29), transparent 19rem), radial-gradient(circle at calc(var(--mx, 50%) + 7%) calc(var(--my, 30%) + 8%), rgba(86,102,70,.27), transparent 24rem), radial-gradient(circle at 75% 80%, rgba(86,102,70,.12), transparent 26rem); filter: blur(14px); }
+    .ambient-orb { display: none; }
+    .ambient-field::after { content: ''; position: absolute; inset: 0; opacity: .22; background: repeating-linear-gradient(115deg, transparent 0 90px, rgba(23,34,29,.09) 91px 92px, transparent 93px 180px); transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0); transition: transform .4s ease-out; }
+    .ambient-orb { position: absolute; left: var(--orb-x, 50%); top: var(--orb-y, 32%); width: clamp(150px, 22vw, 330px); aspect-ratio: 1; border: 1px solid rgba(86,102,70,.25); border-radius: 50%; transform: translate(-50%, -50%) rotate(12deg); transition: left .8s cubic-bezier(.2,.75,.25,1), top .8s cubic-bezier(.2,.75,.25,1), transform .8s cubic-bezier(.2,.75,.25,1); }
+    .ambient-orb::before, .ambient-orb::after { content: ''; position: absolute; border: 1px dashed rgba(198,101,76,.28); border-radius: 50%; }
+    .ambient-orb::before { inset: 14%; }
+    .ambient-orb::after { inset: 28%; border-style: solid; border-color: rgba(86,102,70,.2); }
+    .ambient-orb__label { position: absolute; top: 50%; left: 50%; width: 100%; text-align: center; transform: translate(-50%, -50%) rotate(-12deg); color: var(--olive-dark); font: 700 .58rem/1.6 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    ::selection { color: var(--paper); background: var(--coral); }
 
-  /* ───── NAV ───── */
-  nav{
-    position:fixed; top:0; left:0; right:0; z-index:50;
-    display:flex; align-items:center; justify-content:space-between;
-    padding:26px 6vw;
-    font-family:'Space Mono',monospace;
-    font-size:0.72rem;
-    letter-spacing:0.18em;
-    text-transform:uppercase;
-    mix-blend-mode:difference;
-  }
-  nav .nav-links{display:flex; gap:28px;}
-  nav a{opacity:0.7; transition:opacity .25s;}
-  nav a:hover{opacity:1;}
+    .loader { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--ink); color: var(--paper); transition: opacity .7s ease, visibility .7s ease; }
+    .loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader__inner { width: min(360px, 78vw); text-align: center; }
+    .loader__mark { font: 700 2rem/1 var(--serif); letter-spacing: .1em; }
+    .loader__meta { display: flex; justify-content: space-between; margin-top: 2rem; color: #bdc8af; font: 700 .68rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+    .loader__track { height: 10px; margin-top: .8rem; overflow: hidden; border: 1px solid rgba(243,234,217,.45); padding: 2px; }
+    .loader__bar { height: 100%; width: 0; background: var(--coral); transition: width .15s linear; }
 
-  /* ───── HERO ───── */
-  .hero{
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    padding:0 6vw;
-    position:relative;
-  }
-  .hero-tag{
-    font-family:'Space Mono',monospace;
-    font-size:0.75rem;
-    letter-spacing:0.3em;
-    text-transform:uppercase;
-    color:var(--accent);
-    margin-bottom:22px;
-    display:flex; align-items:center; gap:10px;
-  }
-  .hero-tag::before{
-    content:''; width:7px; height:7px; border-radius:50%;
-    background:var(--accent);
-    box-shadow:0 0 12px var(--accent);
-    animation:blink 2s infinite ease-in-out;
-  }
-  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+    .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 1.15rem clamp(1.25rem, 4vw, 4rem); mix-blend-mode: multiply; }
+    .brand { display: inline-flex; align-items: center; gap: .7rem; font: 800 .76rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+    .brand__seal { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--ink); border-radius: 50%; font: 600 .72rem var(--serif); }
+    .nav { display: flex; gap: 1.5rem; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+    .nav a { position: relative; padding: .3rem 0; }
+    .nav a::after { content: ''; position: absolute; left: 0; right: 100%; bottom: 0; height: 1px; background: var(--coral); transition: right .3s ease; }
+    .nav a:hover::after, .nav a:focus-visible::after { right: 0; }
+    .status-chip { display: flex; align-items: center; gap: .5rem; font: 700 .68rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--olive-dark); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 0 rgba(198,101,76,.6); animation: statusPulse 2.2s infinite; }
+    @keyframes statusPulse { 0% { box-shadow: 0 0 0 0 rgba(198,101,76,.55); } 70% { box-shadow: 0 0 0 8px rgba(198,101,76,0); } 100% { box-shadow: 0 0 0 0 rgba(198,101,76,0); } }
+    @media (max-width: 760px) { .status-chip span:not(.status-dot) { display: none; } }
 
-  h1.title{
-    font-weight:500;
-    font-size:clamp(2.8rem, 9vw, 7.2rem);
-    line-height:0.96;
-    letter-spacing:-0.01em;
-    max-width:18ch;
-  }
-  h1.title em{
-    font-style:italic;
-    font-weight:300;
-    color:var(--olive);
-  }
-  .hero-sub{
-    margin-top:30px;
-    max-width:46ch;
-    font-size:clamp(1rem,1.6vw,1.25rem);
-    color:rgba(241,237,228,0.65);
-    line-height:1.55;
-    font-weight:300;
-  }
-  .hero-meta{
-    margin-top:48px;
-    display:flex; gap:40px; flex-wrap:wrap;
-  }
-  .hero-meta div{font-family:'Space Mono',monospace;}
-  .hero-meta .num{font-size:1.6rem; color:var(--paper);}
-  .hero-meta .lbl{font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(241,237,228,0.4); margin-top:4px;}
+    main { overflow: hidden; }
+    .section { padding: clamp(5rem, 11vw, 9.5rem) clamp(1.25rem, 8vw, 8rem); }
+    .hero { position: relative; min-height: 100svh; display: grid; align-items: end; padding-top: 8rem; padding-bottom: clamp(3rem, 8vw, 7rem); background: linear-gradient(90deg, transparent 49.9%, rgba(23,34,29,.1) 50%, transparent 50.1%), radial-gradient(circle at 85% 25%, rgba(198,101,76,.26), transparent 24rem), var(--paper); background-size: 100% 100%, auto, auto; }
+    .hero::before { content: 'EST. 2026'; position: absolute; top: 7.5rem; right: clamp(1.25rem, 4vw, 4rem); writing-mode: vertical-rl; color: var(--olive-dark); font-size: .62rem; font-weight: 800; letter-spacing: .2em; }
+    .hero::after { content: ''; position: absolute; inset: 7rem clamp(1.25rem, 4vw, 4rem) 2.5rem; border: 1px solid rgba(23,34,29,.16); pointer-events: none; }
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); align-items: end; gap: 4rem; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .eyebrow, .kicker { display: flex; align-items: center; gap: .7rem; color: var(--coral); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .eyebrow::before, .kicker::before { content: ''; width: 2.2rem; height: 1px; background: currentColor; }
+    h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 600; line-height: .98; text-transform: uppercase; }
+    h1 { max-width: 920px; margin-top: 1.2rem; font-size: clamp(4rem, 10vw, 9.7rem); letter-spacing: -.045em; }
+    h1 em { color: var(--coral); font-style: normal; }
+    .hero__lede { max-width: 330px; margin: 0 0 .6rem auto; font-size: clamp(1rem, 1.4vw, 1.22rem); }
+    .hero__lede strong { color: var(--olive-dark); }
+    .hero__stamp { position: relative; display: grid; place-items: center; width: min(230px, 42vw); aspect-ratio: 1; margin: 3rem 0 0 auto; border: 1px solid var(--olive); border-radius: 50%; color: var(--olive-dark); background: rgba(243,234,217,.28); animation: stampSpin 32s linear infinite; }
+    @keyframes stampSpin { from { transform: rotate(8deg); } to { transform: rotate(368deg); } }
+    .hero__stamp span { animation: stampCounter 32s linear infinite; }
+    @keyframes stampCounter { from { transform: rotate(-8deg); } to { transform: rotate(-368deg); } }
+    .hero__stamp::before { content: ''; position: absolute; inset: 12px; border: 1px dashed var(--olive); border-radius: 50%; }
+    .hero__stamp span { display: block; width: 68%; text-align: center; font: 700 .68rem/1.65 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+    .hero__scroll { display: flex; align-items: center; gap: .8rem; margin-top: 3.2rem; color: var(--olive-dark); font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; }
+    .hero__scroll i { display: block; width: 4rem; height: 1px; background: currentColor; }
 
-  .scroll-cue{
-    position:absolute; bottom:40px; left:6vw;
-    font-family:'Space Mono',monospace;
-    font-size:0.68rem;
-    letter-spacing:0.25em;
-    text-transform:uppercase;
-    color:rgba(241,237,228,0.35);
-    display:flex; align-items:center; gap:10px;
-  }
-  .scroll-cue::after{
-    content:''; width:1px; height:32px; background:rgba(241,237,228,0.35);
-    animation:scrollLine 2s infinite ease-in-out;
-  }
-  @keyframes scrollLine{0%{transform:scaleY(0); transform-origin:top;}50%{transform:scaleY(1); transform-origin:top;}50.01%{transform-origin:bottom;}100%{transform:scaleY(0); transform-origin:bottom;}}
+    .band { padding: 1rem 0; overflow: hidden; background: var(--olive); color: var(--paper); }
+    .band__track { display: flex; width: max-content; animation: marquee 24s linear infinite; }
+    .band:hover .band__track, .band:focus-within .band__track { animation-play-state: paused; }
+    .band span { display: inline-flex; align-items: center; gap: 2rem; padding-right: 2rem; font: 600 clamp(1.1rem, 2vw, 1.6rem)/1 var(--serif); letter-spacing: .08em; text-transform: uppercase; }
+    .band span::after { content: '✦'; color: var(--gold); font-family: var(--sans); }
+    @keyframes marquee { to { transform: translateX(-50%); } }
 
-  /* ───── SECTION ───── */
-  section{padding:130px 6vw;}
-  .section-head{
-    display:flex; align-items:baseline; gap:18px;
-    margin-bottom:64px;
-    border-bottom:1px solid var(--line);
-    padding-bottom:28px;
-  }
-  .section-num{
-    font-family:'Space Mono',monospace;
-    font-size:0.75rem;
-    color:var(--accent);
-    letter-spacing:0.15em;
-  }
-  .section-title{
-    font-size:clamp(1.8rem,3.6vw,2.6rem);
-    font-weight:500;
-  }
+    .intro { display: grid; grid-template-columns: 1fr 2fr; gap: 4rem; max-width: 1280px; margin: 0 auto; }
+    h2 { font-size: clamp(2.2rem, 5vw, 5.4rem); letter-spacing: -.04em; }
+    .intro__copy { max-width: 680px; font-size: clamp(1.1rem, 2vw, 1.5rem); }
+    .intro__copy p { margin-top: 0; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+    .fact strong { display: block; color: var(--coral); font: 600 1.7rem var(--serif); }
+    .fact span { display: block; margin-top: .2rem; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
 
-  /* ───── SERVICES GRID ───── */
-  .services-grid{
-    display:grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap:36px;
-    margin-bottom:80px;
-  }
-  .service-card{
-    background:linear-gradient(135deg, rgba(20,18,15,0.7) 0%, rgba(10,8,5,0.9) 100%);
-    border:1px solid var(--line);
-    padding:48px 36px;
-    border-radius:3px;
-    transition: all .3s cubic-bezier(0.16, 1, 0.3, 1);
-    position:relative;
-  }
-  .service-card:hover{
-    background:linear-gradient(135deg, rgba(30,25,18,0.85) 0%, rgba(15,10,5,0.95) 100%);
-    border-color:rgba(255,90,31,0.4);
-    transform:translateY(-8px);
-    box-shadow:0 20px 50px rgba(255,90,31,0.15);
-  }
-  .service-icon{
-    font-size:2.4rem;
-    margin-bottom:20px;
-  }
-  .service-card h3{
-    font-size:1.6rem;
-    font-weight:500;
-    margin-bottom:14px;
-    color:var(--paper);
-  }
-  .service-card p{
-    font-size:1rem;
-    font-weight:300;
-    line-height:1.65;
-    color:rgba(241,237,228,0.7);
-  }
+    .dark { background: var(--ink); color: var(--paper); }
+    .dark .kicker { color: var(--gold); }
+    .projects__head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; max-width: 1280px; margin: 0 auto 3.5rem; }
+    .projects__head h2 { max-width: 700px; }
+    .projects__note { max-width: 250px; color: #bfc9b4; font-size: .9rem; }
+    .project-list { max-width: 1280px; margin: auto; border-top: 1px solid rgba(243,234,217,.22); }
+    .project { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem; align-items: center; padding: 2.4rem 0; border-bottom: 1px solid rgba(243,234,217,.22); }
+    .project > div:first-child { transition: transform .45s cubic-bezier(.2,.75,.25,1); }
+    .project:hover > div:first-child { transform: translateX(10px); }
+    .project__index { display: inline-block; color: var(--gold); font-size: .75rem; letter-spacing: .12em; transition: transform .35s cubic-bezier(.2,.75,.25,1); }
+    .project:hover .project__index { transform: translateX(6px); }
+    .project h3 { margin: .6rem 0 1.1rem; font-size: clamp(1.7rem, 3.2vw, 3.4rem); }
+    .project p { max-width: 450px; color: #bdc8af; }
+    .project--text { grid-template-columns: 1fr; }
+    .project__tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+    .tag { padding: .35rem .6rem; border: 1px solid rgba(243,234,217,.32); border-radius: 100px; color: #d7e0cb; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; transition: border-color .25s ease, color .25s ease; }
+    .project:hover .tag { border-color: var(--coral); color: var(--paper); }
+    .project__visual { position: relative; min-height: 255px; overflow: hidden; display: grid; place-items: center; background: var(--paper-2); color: var(--ink); isolation: isolate; box-shadow: 0 10px 0 rgba(243,234,217,.08); transition: transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .45s ease; }
+    .project:hover .project__visual { transform: translate(-8px, -8px) rotate(-1.2deg) scale(1.035); box-shadow: 14px 14px 0 var(--coral), 0 0 40px rgba(198,101,76,.25); }
+    .project__visual { transition: transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .45s ease; }
+    .project__visual::before { content: ''; position: absolute; inset: 15px; border: 1px solid rgba(23,34,29,.35); }
+    .project__visual::after { content: ''; position: absolute; width: 190px; height: 190px; border-radius: 50%; background: var(--coral); opacity: .9; filter: blur(.2px); transform: translate(35%, 10%) rotate(12deg); z-index: -1; }
+    .project:nth-child(2) .project__visual { background: #d8c8a7; }
+    .project:nth-child(2) .project__visual::after { background: var(--olive); transform: translate(-30%, -8%); }
+    .project:nth-child(3) .project__visual { background: #e1b493; }
+    .project:nth-child(3) .project__visual::after { background: var(--gold); transform: translate(30%, 20%) scale(1.15); }
+    .project:nth-child(4) .project__visual { background: #c7d0ba; }
+    .project:nth-child(4) .project__visual::after { background: var(--ink); transform: translate(-35%, -15%) scale(.8); }
+    .project:nth-child(5) .project__visual { background: #b9c9d6; }
+    .project:nth-child(5) .project__visual::after { background: var(--coral); transform: translate(20%, -20%) scale(.9); }
+    .visual__label { max-width: 65%; text-align: center; font: 700 clamp(1.4rem, 3vw, 2.8rem)/1 var(--serif); text-transform: uppercase; letter-spacing: -.03em; transform: rotate(-4deg); }
+    .visual__label small { display: block; margin-top: .8rem; font: 700 .63rem/1.4 var(--sans); letter-spacing: .12em; }
+    .project__visual .visual__corner { position: absolute; top: 1.2rem; left: 1.2rem; font: 700 .6rem var(--sans); letter-spacing: .15em; text-transform: uppercase; }
+    .project__visual .visual__arrow { position: absolute; right: 1.2rem; bottom: 1rem; font: 1.35rem var(--sans); transition: transform .3s ease; }
+    .project:hover .visual__arrow { transform: translate(4px, -4px); }
 
-  /* ───── PROJECTS ───── */
-  .project-entry{
-    display:grid;
-    grid-template-columns: 90px 1fr 220px;
-    gap:36px;
-    padding:38px 0;
-    border-bottom:1px solid var(--line);
-    align-items:start;
-    transition: padding .3s ease;
-  }
-  .project-entry:hover{ background: rgba(255,90,31,0.03); }
-  .proj-id{
-    font-family:'Space Mono',monospace;
-    font-size:0.95rem;
-    color:rgba(241,237,228,0.35);
-    padding-top:6px;
-  }
-  .proj-body h3{
-    font-size:clamp(1.4rem,2.4vw,1.9rem);
-    font-weight:500;
-    margin-bottom:10px;
-  }
-  .proj-body p{
-    color:rgba(241,237,228,0.6);
-    font-weight:300;
-    line-height:1.6;
-    max-width:56ch;
-    font-size:1.02rem;
-  }
-  .proj-tags{
-    margin-top:16px;
-    display:flex; gap:10px; flex-wrap:wrap;
-  }
-  .proj-tags span{
-    font-family:'Space Mono',monospace;
-    font-size:0.68rem;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:var(--olive);
-    border:1px solid rgba(107,112,96,0.4);
-    padding:4px 10px;
-    border-radius:2px;
-  }
-  .proj-stats{
-    font-family:'Space Mono',monospace;
-    font-size:0.78rem;
-    color:rgba(241,237,228,0.45);
-    text-align:right;
-    padding-top:6px;
-    line-height:1.9;
-  }
-  .proj-stats b{color:var(--paper); font-weight:700;}
+    .services { max-width: 1280px; margin: 0 auto; }
+    .services__intro { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: end; }
+    .services__intro p { max-width: 490px; margin: 0; font-size: 1.1rem; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 4rem; background: var(--line); }
+    .service { min-height: 250px; padding: 2rem; background: var(--paper); }
+    .service__number { color: var(--coral); font: 600 1rem var(--serif); }
+    .service h3 { margin: 2.8rem 0 1rem; font-size: 1.35rem; }
+    .service p { margin: 0; color: var(--olive-dark); font-size: .94rem; }
 
-  /* ───── CLIENT WORK ───── */
-  .client-showcase{
-    background:linear-gradient(135deg, rgba(25,20,15,0.8) 0%, rgba(12,8,3,0.95) 100%);
-    border:1px solid rgba(255,90,31,0.2);
-    padding:60px 50px;
-    border-radius:4px;
-    margin-top:60px;
-  }
-  .client-header{
-    display:flex; justify-content:space-between; align-items:baseline;
-    margin-bottom:48px;
-    padding-bottom:24px;
-    border-bottom:1px solid var(--line);
-  }
-  .client-title{
-    font-size:1.8rem;
-    font-weight:500;
-  }
-  .client-badge{
-    font-family:'Space Mono',monospace;
-    font-size:0.72rem;
-    letter-spacing:0.2em;
-    text-transform:uppercase;
-    color:var(--accent);
-  }
-  .card-preview{
-    display:flex; justify-content:space-between; gap:40px; flex-wrap:wrap;
-    margin-bottom:36px;
-  }
-  .card-front{
-    width:340px;
-    height:200px;
-    background:linear-gradient(135deg, #ff5a1f 0%, #e8400d 100%);
-    border-radius:8px;
-    padding:24px;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
-    box-shadow:0 20px 50px rgba(255,90,31,0.3);
-    color:#0d0d0c;
-  }
-  .card-front .name{font-size:1.4rem; font-weight:600;}
-  .card-front .title{font-size:0.9rem; opacity:0.85;}
-  .card-front .contact{font-size:0.75rem; font-family:'Space Mono',monospace; letter-spacing:0.08em;}
-  .card-info{
-    max-width:560px;
-  }
-  .card-info h4{
-    font-size:1.1rem;
-    margin-bottom:12px;
-    color:var(--accent);
-  }
-  .card-info p{
-    font-size:1rem;
-    font-weight:300;
-    line-height:1.65;
-    color:rgba(241,237,228,0.7);
-    margin-bottom:14px;
-  }
-  .clients-note{
-    font-family:'Space Mono',monospace;
-    font-size:0.85rem;
-    color:rgba(241,237,228,0.5);
-    margin-top:20px;
-    padding-top:20px;
-    border-top:1px solid rgba(241,237,228,0.1);
-  }
+    .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; max-width: 1280px; margin: 0 auto; }
+    .contact__copy p { max-width: 430px; color: #bdc8af; font-size: 1.05rem; }
+    .contact__links { align-self: end; display: grid; }
+    .contact__link { display: flex; align-items: center; justify-content: space-between; padding: 1.3rem 0; border-bottom: 1px solid rgba(243,234,217,.22); font-size: clamp(1rem, 2vw, 1.3rem); }
+    .contact__link span:first-child { color: var(--gold); font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .contact__link span:last-child { transition: color .25s ease, transform .25s ease; }
+    .contact__link:hover span:last-child, .contact__link:focus-visible span:last-child { color: var(--coral); transform: translateX(5px); }
 
-  @media(max-width:780px){
-    .project-entry{grid-template-columns: 1fr; gap:14px;}
-    .proj-stats{text-align:left;}
-    .card-preview{flex-direction:column;}
-    .card-front{width:100%;}
-  }
+    footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem clamp(1.25rem, 8vw, 8rem); background: var(--ink); color: #9eac95; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.75,.25,1); }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    .magnetic { transition: transform .18s ease-out; }
+    :focus-visible { outline: 2px solid var(--coral); outline-offset: 5px; }
 
-  /* ───── ABOUT / STACK ───── */
-  .about-grid{
-    display:grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap:80px;
-  }
-  .about-text p{
-    font-size:clamp(1.1rem,1.8vw,1.4rem);
-    font-weight:300;
-    line-height:1.65;
-    color:rgba(241,237,228,0.85);
-    margin-bottom:24px;
-  }
-  .about-text strong{ color:var(--accent); font-weight:500; font-style:italic;}
 
-  .stack-list{
-    display:flex; flex-direction:column; gap:0;
-  }
-  .stack-row{
-    display:flex; justify-content:space-between; align-items:center;
-    padding:18px 0;
-    border-bottom:1px solid var(--line);
-    font-family:'Space Mono',monospace;
-  }
-  .stack-row .name{font-size:0.95rem; letter-spacing:0.04em;}
-  .stack-row .bar-bg{
-    flex:1; height:2px; background:rgba(241,237,228,0.1); margin:0 20px; position:relative;
-  }
-  .stack-row .bar-fill{
-    position:absolute; top:0; left:0; height:100%; background:var(--accent);
-  }
-  .stack-row .pct{font-size:0.78rem; color:rgba(241,237,228,0.45); width:36px; text-align:right;}
+    @media (max-width: 760px) {
+      .site-header { padding: 1rem 1.25rem; }
+      .nav { gap: .8rem; font-size: .62rem; }
+      .brand { letter-spacing: .08em; }
+      .hero__grid, .intro, .services__intro, .contact { grid-template-columns: 1fr; gap: 2.3rem; }
+      .hero::after { inset: 6rem 1.25rem 1.5rem; }
+      .hero__lede, .hero__stamp { margin-left: 0; }
+      .hero__stamp { width: 155px; margin-top: .5rem; }
+      .hero__scroll { margin-top: 1.8rem; }
+      .intro__copy { font-size: 1.05rem; }
+      .facts { gap: .5rem; }
+      .fact strong { font-size: 1.2rem; }
+      .fact span { font-size: .61rem; }
+      .projects__head { display: block; margin-bottom: 2rem; }
+      .projects__note { margin-top: 1.5rem; }
+      .project { grid-template-columns: 1fr; gap: 1.5rem; padding: 2rem 0; }
+      .project__visual { min-height: 200px; order: -1; }
+      .project:hover .project__visual { transform: none; box-shadow: 8px 8px 0 var(--coral); }
+      .service-grid { grid-template-columns: 1fr; margin-top: 2.5rem; }
+      .service { min-height: auto; }
+      .service h3 { margin-top: 2rem; }
+      footer { display: block; line-height: 2; }
+      .ambient-orb { width: 150px; opacity: .65; }
+    }
 
-  @media(max-width:780px){ .about-grid{grid-template-columns:1fr; gap:50px;} }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .loader { display: none; }
+      .reveal { opacity: 1; transform: none; }
+      .hero__stamp, .hero__stamp span, .status-dot { animation: none; }
+      .ambient-field { display: none; }
+    }
 
-  /* ───── CONTACT ───── */
-  .contact{text-align:left;}
-  .contact h2{
-    font-size:clamp(2.4rem,7vw,5rem);
-    font-weight:500;
-    line-height:1.04;
-    max-width:16ch;
-  }
-  .contact h2 em{font-style:italic; color:var(--olive); font-weight:300;}
-  .contact-links{
-    margin-top:50px;
-    display:flex; gap:0; flex-wrap:wrap;
-  }
-  .contact-links a{
-    font-family:'Space Mono',monospace;
-    font-size:0.85rem;
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-    padding:16px 30px;
-    border:1px solid var(--line);
-    border-left:none;
-    transition: all .25s ease;
-  }
-  .contact-links a:first-child{border-left:1px solid var(--line);}
-  .contact-links a:hover{
-    background:var(--accent);
-    color:#0d0d0c;
-    border-color:var(--accent);
-  }
+    /* Version 2 refinements */
+    .skip-link { position: absolute; top: .5rem; left: .5rem; z-index: 100; padding: .7rem 1rem; color: var(--paper); background: var(--ink); transform: translateY(-150%); }
+    .skip-link:focus { transform: translateY(0); }
+    .hero__actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
+    .button-link { display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-height: 48px; padding: .85rem 1.1rem; border: 1px solid var(--ink); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transition: background .2s ease, color .2s ease, transform .2s ease; }
+    .button-link--solid { background: var(--ink); color: var(--paper); }
+    .button-link:hover { transform: translateY(-3px); background: var(--coral); color: #fffaf0; border-color: var(--coral); }
+    .project__visual { min-height: 300px; }
+    .project__visual--screenshot { height: 330px; padding: 0; overflow: hidden; background: #141816; }
+    .project__screenshot { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: contain; }
+    .project__visual--athena .project__screenshot { object-fit: cover; }
+    .project__visual--music .project__screenshot { object-fit: contain; background: #17191c; }
+    .project__visual--race { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); height: 360px; gap: 8px; padding: 8px; background: #0b0b09; }
+    .project__visual--race .project__screenshot { min-width: 0; min-height: 0; height: 100%; max-height: 360px; object-fit: contain; background: #090907; }
+    .project__visual--race .project__screenshot:first-child { object-fit: cover; }
+    .project__visual--athena { background: linear-gradient(135deg,#eee5d4,#d5c7a9); }
+    .project__visual--f1 { background: radial-gradient(circle at 75% 25%,rgba(198,101,76,.3),transparent 35%),linear-gradient(135deg,#262923,#111410); color: var(--paper); }
+    .project__visual--display { background: linear-gradient(135deg,#e7c7ad,#d5b18d); }
+    .project__visual--music { background: linear-gradient(135deg,#25252c,#45404b); color: #f5eee5; }
+    .project__visual--print { background: linear-gradient(135deg,#d6dfcb,#aebda3); }
+    .mock-window { position: relative; z-index: 1; width: min(88%, 470px); overflow: hidden; border: 1px solid rgba(23,34,29,.35); border-radius: 5px; background: #faf7ef; color: #17221d; box-shadow: 0 18px 35px rgba(0,0,0,.16); transform: rotate(-1.5deg); transition: transform .35s ease; }
+    .project:hover .mock-window { transform: rotate(0) translateY(-4px); }
+    .mock-window__bar { display: flex; align-items: center; gap: 5px; padding: 10px 12px; border-bottom: 1px solid #ddd5c6; background: #eee8dc; }
+    .mock-window__bar i { width: 6px; height: 6px; border-radius: 50%; background: #b6a997; }
+    .mock-window__body { display: grid; grid-template-columns: 85px 1fr; min-height: 150px; }
+    .mock-window__side { padding: 14px 10px; background: #26372e; color: #f3ead9; font-size: .55rem; line-height: 2.4; }
+    .mock-window__content { padding: 14px; }
+    .mock-window__title { font: 700 1rem var(--serif); }
+    .mock-stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-top: 12px; }
+    .mock-stat { min-height: 40px; padding: 8px 6px; background: #eee8dc; font-size: .52rem; }
+    .mock-stat strong { display: block; font-size: .8rem; }
+    .f1-screen { position: relative; z-index: 1; width: 84%; padding: 1.3rem; border: 1px solid rgba(243,234,217,.35); background: rgba(12,14,12,.86); box-shadow: 12px 12px 0 rgba(198,101,76,.85); transform: skewY(-2deg); }
+    .f1-screen__top { display: flex; justify-content: space-between; gap: 1rem; color: #c49a5b; font-size: .55rem; font-weight: 800; letter-spacing: .14em; }
+    .f1-screen__headline { margin: 1rem 0; font: 700 clamp(1.7rem,3vw,2.8rem)/.95 var(--serif); }
+    .f1-screen__line { height: 5px; margin-top: 8px; background: linear-gradient(90deg,#c6654c 0 64%,#625e54 64%); }
+    .music-screen { position: relative; z-index: 1; width: 82%; padding: 1.2rem; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; background: rgba(22,20,26,.94); box-shadow: 0 18px 35px rgba(0,0,0,.22); color: #f5eee5; }
+    .music-screen__art { display: grid; place-items: center; aspect-ratio: 2.2/1; margin-bottom: .8rem; background: linear-gradient(120deg,#8b6a54,#d7a07b 50%,#303b35); font: 700 1.6rem var(--serif); }
+    .music-screen__rows { display: grid; gap: 6px; margin-top: 10px; }
+    .music-screen__rows span { display: block; height: 5px; border-radius: 4px; background: rgba(245,238,229,.18); }
+    .project__links { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.1rem; }
+    .project__link { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem 0; border-bottom: 1px solid var(--gold); color: var(--paper); font-size: .76rem; font-weight: 700; }
+    .project__link:hover, .project__link:focus-visible { color: var(--gold); }
+    .project__visual .visual__corner { z-index: 2; }
+    .project__visual .visual__arrow { z-index: 2; }
+    .contact__link { gap: 1rem; }
+    .contact__link span:last-child { overflow-wrap: anywhere; text-align: right; }
+    .site-header { mix-blend-mode: normal; background: linear-gradient(to bottom,rgba(243,234,217,.94),rgba(243,234,217,0)); }
+    .nav a:focus-visible, .button-link:focus-visible, .project__link:focus-visible { outline-offset: 4px; }
+    @media (max-width: 760px) {
+      .site-header { flex-wrap: wrap; gap: .6rem; }
+      .nav { order: 3; width: 100%; justify-content: space-between; gap: .5rem; padding-top: .25rem; }
+      .nav a { padding: .45rem 0; }
+      .hero { padding-top: 9rem; }
+      .hero__actions { margin-top: 1.2rem; }
+      .button-link { flex: 1 1 auto; }
+      .project__visual { min-height: 230px; }
+      .project__screenshot { min-height: 230px; }
+      .project__visual--race { min-height: 250px; height: 280px; gap: 4px; padding: 4px; }
+      .project__visual--race .project__screenshot { max-height: 300px; }
+      .mock-window__body { grid-template-columns: 65px 1fr; }
+      .mock-window__side { padding: 10px 7px; }
+      .mock-window__content { padding: 10px; }
+      .f1-screen { padding: 1rem; }
+    }
+    @media (hover: none) {
+      .project:hover .project__visual, .project:hover .mock-window { transform: none; }
+    }
 
-  footer{
-    padding:30px 6vw 40px;
-    display:flex; justify-content:space-between;
-    font-family:'Space Mono',monospace;
-    font-size:0.68rem;
-    letter-spacing:0.1em;
-    color:rgba(241,237,228,0.3);
-    text-transform:uppercase;
-    border-top:1px solid var(--line);
-  }
 
-  /* reveal on scroll */
-  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
-  .reveal.in{ opacity:1; transform:translateY(0); }
-
-  @media (prefers-reduced-motion: reduce){
-    .reveal{opacity:1; transform:none; transition:none;}
-    .hero-tag::before, .scroll-cue::after{animation:none;}
-    .service-card:hover{transform:none;}
-  }
-</style>
+    /* Version 3 updates */
+    .intro h2.about-heading { font-size: clamp(2.1rem, 4.2vw, 3.9rem); }
+    .intro__lead { margin-top: 0; margin-bottom: 1.3rem; font-size: clamp(1.45rem, 2.6vw, 2.25rem); line-height: 1.28; font-weight: 600; }
+    .intro__lead em { color: var(--coral); font-style: normal; }
+    .about-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.9rem; }
+    .about-chip { padding: .45rem .78rem; border: 1px solid var(--line); border-radius: 100px; color: var(--olive-dark); font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transition: border-color .2s ease, color .2s ease, transform .2s ease; }
+    .about-chip:hover { border-color: var(--coral); color: var(--coral); transform: translateY(-2px); }
+    .about-rows { margin-top: 2.2rem; border-top: 1px solid var(--line); }
+    .about-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+    .about-row span:first-child { flex: 0 0 auto; color: var(--coral); font-size: .64rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .about-row span:last-child { color: var(--ink); }
+    .project__visual--driver { height: 470px; background: radial-gradient(circle at 42% 34%, rgba(198,101,76,.2), transparent 46%), linear-gradient(160deg, #1a211a, #0b0e0a); }
+    .project__visual--driver .project__screenshot { object-fit: cover; }
+    .project__visual--valentine { height: 400px; background: linear-gradient(135deg, #2a131c, #14090e); }
+    .project__visual--valentine .project__screenshot { object-fit: contain; }
+    .process { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 4rem; background: var(--line); }
+    .process__step { padding: 1.7rem 1.5rem 1.9rem; background: var(--paper); }
+    .process__step b { color: var(--coral); font: 600 1.05rem var(--serif); }
+    .process__step strong { display: block; margin: 1.2rem 0 .35rem; font-size: .95rem; letter-spacing: .05em; text-transform: uppercase; }
+    .process__step p { margin: 0; color: var(--olive-dark); font-size: .85rem; }
+    .services__note { max-width: 460px; margin: 2.2rem 0 0; color: var(--olive-dark); font-size: .95rem; }
+    @media (max-width: 760px) {
+      .project__visual--driver { height: 360px; }
+      .project__visual--valentine { height: 300px; }
+      .process { grid-template-columns: 1fr 1fr; margin-top: 2.5rem; }
+      .process__step { padding: 1.2rem 1rem 1.4rem; }
+      .about-row { flex-direction: column; gap: .1rem; }
+    }
+  </style>
 </head>
 <body>
-
-<nav>
-  <span>VISHNU</span>
-  <div class="nav-links">
-    <a href="#services">Services</a>
-    <a href="#work">Work</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
-  </div>
-</nav>
-
-<!-- HERO -->
-<header class="hero">
-  <div class="hero-tag">Status: Open for Work</div>
-  <h1 class="title">I design & build <em>modern experiences.</em></h1>
-  <p class="hero-sub">16, Chennai. Web designer + developer building clean, responsive sites and interfaces for small businesses. Figma to code, all custom, all intentional.</p>
-  <div class="hero-meta">
-    <div><div class="num mono">6</div><div class="lbl">Projects built</div></div>
-    <div><div class="num mono">3</div><div class="lbl">Client projects</div></div>
-    <div><div class="num mono">~60</div><div class="lbl">Days learning</div></div>
-  </div>
-  <div class="scroll-cue">Scroll</div>
-</header>
-
-<!-- SERVICES -->
-<section id="services">
-  <div class="section-head">
-    <span class="section-num mono">01</span>
-    <span class="section-title">What I Offer</span>
-  </div>
-
-  <div class="services-grid">
-    <div class="service-card reveal">
-      <div class="service-icon">💻</div>
-      <h3>Web Design</h3>
-      <p>Clean, responsive websites for small businesses. From concept to deployment — I handle design, development, and everything in between. Fast, modern, intentional.</p>
-    </div>
-
-    <div class="service-card reveal">
-      <div class="service-icon">🎨</div>
-      <h3>UI/UX Design</h3>
-      <p>Beautiful interfaces that feel good to use. Whether it's a landing page, app screen, or custom dashboard — designed in Figma, built with attention to detail.</p>
-    </div>
-
-    <div class="service-card reveal">
-      <div class="service-icon">🚀</div>
-      <h3>Landing Pages</h3>
-      <p>High-converting landing pages designed to engage and convert. Clean copy, compelling visuals, and optimized for mobile. Perfect for launching products or promoting services.</p>
-    </div>
-
-    <div class="service-card reveal">
-      <div class="service-icon">👤</div>
-      <h3>Portfolio Sites</h3>
-      <p>Showcase your work with a custom portfolio site. Built to highlight your best projects with clean navigation and professional aesthetics that reflect your unique style.</p>
-    </div>
-
-    <div class="service-card reveal">
-      <div class="service-icon">📱</div>
-      <h3>App Design</h3>
-      <p>Design beautiful, functional interfaces for mobile and web apps. From wireframes to high-fidelity mockups in Figma, I create experiences that users love.</p>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="ambient-field" aria-hidden="true"><div class="ambient-orb"><span class="ambient-orb__label">Move through<br>the archive</span></div></div>
+  <!-- Brief retro loading moment; skip it entirely for reduced-motion users. -->
+  <div class="loader" aria-label="Loading portfolio" role="status">
+    <div class="loader__inner">
+      <div class="loader__mark">VD</div>
+      <div class="loader__meta"><span>Preparing archive</span><span id="loader-percent">00%</span></div>
+      <div class="loader__track"><div class="loader__bar" id="loader-bar"></div></div>
     </div>
   </div>
-</section>
 
-<!-- WORK / PROJECTS -->
-<section id="work">
-  <div class="section-head">
-    <span class="section-num mono">02</span>
-    <span class="section-title">Build Log</span>
-  </div>
+  <header class="site-header">
+    <a class="brand magnetic" href="#top" aria-label="Back to top"><span class="brand__seal">VD</span><span>Vishnu</span></a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#about">About</a><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a>
+    </nav>
+    <span class="status-chip"><span class="status-dot" aria-hidden="true"></span>Open for work</span>
+  </header>
 
-  <div class="project-entry reveal">
-    <div class="proj-id mono">007</div>
-    <div class="proj-body">
-      <h3>Personal Portfolio Site — In Progress</h3>
-      <p>A clean, modern personal portfolio inspired by minimalist design principles. Figma design + early-stage coding with smooth animations and responsive layout. Still being refined but showcases personal brand and projects with intentional typography and whitespace.</p>
-      <div class="proj-tags"><span>Figma</span><span>HTML</span><span>CSS</span><span>In Progress</span><span>Minimalist</span></div>
-    </div>
-    <div class="proj-stats mono">WIP<br>Design → Code<br>Polishing</div>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="proj-id mono">006</div>
-    <div class="proj-body">
-      <h3>Formula 1 — Championship Edition</h3>
-      <p>A full game-menu system built from scratch — constructor select, driver-profile creation, save state, custom sound design, and keyboard navigation. Old-money gold-on-black aesthetic, built in pure HTML/CSS/JS.</p>
-      <div class="proj-tags"><span>HTML</span><span>CSS</span><span>JS</span><span>Web Audio API</span><span>localStorage</span></div>
-    </div>
-    <div class="proj-stats mono">v<b>3.0.2</b><br>3 screens<br>~900 LOC</div>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="proj-id mono">005</div>
-    <div class="proj-body">
-      <h3>Quote Generator</h3>
-      <p>Interactive quote display system with random quote fetching, smooth animations, and clean minimal UI. Built with vanilla JS, API integration, and responsive design. Generates new quotes on demand with a simple, elegant interface.</p>
-      <div class="proj-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>API</span><span>Responsive</span></div>
-    </div>
-    <div class="proj-stats mono">Live<br>Interactive<br>Fully deployed</div>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="proj-id mono">004</div>
-    <div class="proj-body">
-      <h3>Music Collection UI</h3>
-      <p>Designed in Figma, then rebuilt as a working dark-theme music app interface — artist cards, gradient overlays, responsive grid — taken from static mockup to functioning CSS.</p>
-      <div class="proj-tags"><span>Figma</span><span>HTML</span><span>CSS</span><span>Responsive</span></div>
-    </div>
-    <div class="proj-stats mono">Figma → Code<br>CodePen Live</div>
-  </div>
-
-  <div class="project-entry reveal">
-    <div class="proj-id mono">003</div>
-    <div class="proj-body">
-      <h3>F1 Monaco Race Screen</h3>
-      <p>First real UI design exercise — a circuit-themed "upcoming race" screen exploring gradient overlays, image layering, and typography for a motorsport context.</p>
-      <div class="proj-tags"><span>Figma</span><span>UI Design</span><span>Typography</span></div>
-    </div>
-    <div class="proj-stats mono">Day 3<br>First Figma project</div>
-  </div>
-
-  <!-- CLIENT WORK -->
-  <div class="client-showcase reveal">
-    <div class="client-header">
-      <h3 class="client-title">Client Work — Business Cards</h3>
-      <span class="client-badge">+ 2 more delivered</span>
-    </div>
-    
-    <div class="card-preview">
-      <div class="card-front">
+  <main id="main-content">
+    <section class="hero section" id="top">
+      <div class="hero__grid">
         <div>
-          <div class="name">AMDHARAA</div>
-          <div class="title">Luxury Family Salon</div>
+          <div class="eyebrow reveal">Web Designer &amp; Developer / Chennai, India</div>
+          <h1 class="reveal">Designing digital experiences with a <em>point of view.</em></h1>
+          <div class="hero__actions reveal"><a class="button-link button-link--solid" href="#work">View selected work <span aria-hidden="true">↘</span></a><a class="button-link" href="#contact">Get in touch <span aria-hidden="true">↗</span></a></div><div class="hero__scroll reveal"><i></i><span>Scroll to explore</span></div>
         </div>
-        <div class="contact">hello@amdharaa.in<br>+91 97911 81064</div>
-      </div>
-      <div class="card-info">
-        <h4>Design Brief</h4>
-        <p>A premium business card for a luxury salon in Chennai. Signal orange accent on cream paper, clean typography, and room to breathe. Designed to reflect the salon's high-end positioning while staying minimal and elegant.</p>
-        <div class="clients-note">
-          ✓ Delivered to 1 client<br>
-          ✓ 2 additional designs completed for other businesses<br>
-          Print-ready files, fully customizable
+        <div class="reveal">
+          <p class="hero__lede">Hi, I’m <strong>Vishnu</strong> — a web designer and developer building clean, responsive websites, web apps, and interfaces for small businesses and real clients.</p>
+          <div class="hero__stamp" aria-hidden="true"><span>Selected works<br>2026<br>Open for good ideas</span></div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="section-head">
-    <span class="section-num mono">03</span>
-    <span class="section-title">About</span>
-  </div>
-  <div class="about-grid">
-    <div class="about-text reveal">
-      <p>I'm a Class 11 student in Chennai who spent this summer teaching myself to design and build interfaces — starting from <strong>zero Figma experience</strong> to shipping a fully animated game menu and working with real clients in a few weeks.</p>
-      <p>I learn fastest by building something I actually care about — usually that means <strong>F1, games, or tools that solve real problems</strong> — rather than following tutorials end-to-end.</p>
-      <p>Currently open for freelance work: small business websites, UI design, landing pages, and anything you need built clean and shipped fast.</p>
-    </div>
-    <div class="stack-list reveal">
-      <div class="stack-row"><span class="name">HTML / CSS</span><div class="bar-bg"><div class="bar-fill" style="width:90%"></div></div><span class="pct">90%</span></div>
-      <div class="stack-row"><span class="name">JavaScript</span><div class="bar-bg"><div class="bar-fill" style="width:75%"></div></div><span class="pct">75%</span></div>
-      <div class="stack-row"><span class="name">Figma / UI Design</span><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><span class="pct">80%</span></div>
-      <div class="stack-row"><span class="name">Responsive Design</span><div class="bar-bg"><div class="bar-fill" style="width:85%"></div></div><span class="pct">85%</span></div>
-    </div>
-  </div>
-</section>
+    <div class="band" aria-hidden="true"><div class="band__track"><span>Web Design</span><span>UI/UX</span><span>Landing Pages</span><span>Portfolio Sites</span><span>App Design</span><span>Web Design</span><span>UI/UX</span><span>Landing Pages</span><span>Portfolio Sites</span><span>App Design</span></div></div>
 
-<!-- CONTACT -->
-<section id="contact" class="contact">
-  <div class="section-head">
-    <span class="section-num mono">04</span>
-    <span class="section-title">Get in touch</span>
-  </div>
-  <h2 class="reveal">Got a project <em>worth building?</em></h2>
-  <div class="contact-links reveal">
-    <a href="mailto:Vishudev.v.m@gmail.com">Email</a>
-    <a href="https://instagram.com/vishhx4" target="_blank" rel="noopener">Instagram</a>
-    <a href="https://github.com/Dev261052" target="_blank" rel="noopener">GitHub</a>
-  </div>
-</section>
+    <section class="section" id="about">
+      <div class="intro">
+        <div class="reveal">
+          <div class="kicker">01 / About</div>
+          <h2 class="about-heading" style="margin-top: 1.5rem;">Student by day.<br>Builder always.</h2>
+          <div class="about-chips">
+            <span class="about-chip">Python</span><span class="about-chip">Flask</span><span class="about-chip">HTML / CSS</span><span class="about-chip">JavaScript</span><span class="about-chip">Figma</span><span class="about-chip">UI / UX</span>
+          </div>
+        </div>
+        <div class="intro__copy reveal">
+          <p class="intro__lead">I make things for the web — <em>apps, interfaces, and small games</em> — and I learn fastest by shipping real work.</p>
+          <p>From a library management system with role-based access to an F1 game menu built without a UI framework, everything here started as one question: <strong>“what would this look like if it were done properly?”</strong></p>
+          <div class="facts">
+            <div class="fact"><strong>6</strong><span>Featured projects</span></div>
+            <div class="fact"><strong>1+</strong><span>Client projects</span></div>
+            <div class="fact"><strong>1</strong><span>Certification</span></div>
+          </div>
+          <div class="about-rows">
+            <div class="about-row"><span>Studying</span><span>Class 11 · CBSE, Chennai</span></div>
+            <div class="about-row"><span>Certified</span><span>Claude 101 — Anthropic</span></div>
+            <div class="about-row"><span>Into</span><span>F1 · music · clean interfaces</span></div>
+            <div class="about-row"><span>Status</span><span>Open for freelance work</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<footer>
-  <span>Vishnu — Chennai, India</span>
-  <span>Summer 2026 · Building in public</span>
-</footer>
+    <section class="section dark" id="work">
+      <div class="projects__head">
+        <div><div class="kicker reveal">02 / Selected projects</div><h2 class="reveal" style="margin-top: 1.5rem;">A few things<br>made with care.</h2></div>
+        <p class="projects__note reveal">A selection of projects exploring software, interface design, and practical problem-solving.</p>
+      </div>
+      <div class="project-list">
+        <article class="project reveal"><div><div class="project__index">01 — 2026</div><h3>Library Management System — Athena</h3><p><strong>Goal:</strong> Bring common library workflows into one desktop-friendly system.<br><strong>Built:</strong> Flask backend and HTML frontend for members, books, issue/return, fines, and reports, with role-based employee access (Admin, Librarian, Viewer).<br><strong>Delivery:</strong> Packaged as a Windows executable. Built to run locally on Windows without setup.</p><div class="project__tags"><span class="tag">Python / Flask</span><span class="tag">Full-stack</span></div></div><div class="project__visual project__visual--screenshot project__visual--athena" aria-label="Screenshot of the Athena library management app"><img class="project__screenshot" src="https://res.cloudinary.com/dwkdn6dyv/image/upload/v1792470314/Screenshot_2026-10-20_094616_jcyshe.png" alt="Athena library app welcome screen with its green and gold entrance design" loading="lazy"></div></article>
+        <article class="project reveal"><div><div class="project__index">02 — 2026</div><h3>Formula 1 — Championship Edition</h3><p><strong>Goal:</strong> Create a premium-feeling F1 game menu without a UI framework.<br><strong>Built:</strong> Designed the screens in Figma, then implemented the constructor selection, driver profiles, and save flow in HTML/CSS/JS, with keyboard navigation and sound effects.<br><strong>Features:</strong> Three-screen menu, localStorage save state, and Web Audio API sound.</p><div class="project__tags"><span class="tag">HTML / CSS / JS</span><span class="tag">Game UI</span></div></div><div class="project__visual project__visual--screenshot project__visual--f1" aria-label="Screenshot of the Formula 1 Championship Edition"><img class="project__screenshot" src="https://res.cloudinary.com/dwkdn6dyv/image/upload/v1792470292/Screenshot_2026-10-20_095314_uxaevk.png" alt="Formula 1 Championship Edition driver assignment screen for entering a driver name and nationality" loading="lazy"></div></article>
+        <article class="project reveal"><div><div class="project__index">03 — 2026</div><h3>F1 Race App</h3><p><strong>Goal:</strong> Build a Formula 1 companion experience focused on race information and driver setup.<br><strong>Features shown:</strong> Upcoming-race details for Circuit de Monaco, a circuit map, previous race winners, and a driver profile flow with name and nationality selection.<br><strong>Focus:</strong> Racing-focused interface design with cinematic imagery and a gold-accented visual system.</p><div class="project__tags"><span class="tag">F1 / Motorsport</span><span class="tag">UI Design</span><span class="tag">Race Information</span></div></div><div class="project__visual project__visual--screenshot " aria-label="Screenshot of the F1 Race App"><img class="project__screenshot" src="https://res.cloudinary.com/dwkdn6dyv/image/upload/v1792470296/Screenshot_2026-10-20_095049_yd6d1e.png" alt="F1 Race App upcoming Monaco race screen with circuit map and previous winners" loading="lazy"></div></article>
+        <article class="project reveal project--text"><div><div class="project__index">04 — 2026</div><h3>Valentine's Day Site</h3><p><strong>Goal:</strong> A playful one-page Valentine's experience built to ask an important question.<br><strong>Built:</strong> Floating-heart animations, a very persuasive Yes button, and a soft pink visual system — fully responsive and mobile-first.<br><strong>Delivery:</strong> Designed and hand-coded as a single-page site from scratch.</p><div class="project__tags"><span class="tag">HTML / CSS / JS</span><span class="tag">One-page site</span><span class="tag">Seasonal</span></div></div></article>
+        <article class="project reveal"><div><div class="project__index">05 — 2026</div><h3>Music Collection UI</h3><p><strong>Goal:</strong> Turn a static design concept into a usable interface.<br><strong>Built:</strong> A dark-theme music collection layout with artist cards, gradient overlays, and a responsive grid, designed in Figma and recreated in HTML/CSS.<br><strong>Delivery:</strong> Published on CodePen.</p><div class="project__tags"><span class="tag">Figma</span><span class="tag">HTML / CSS</span></div></div><div class="project__visual project__visual--screenshot project__visual--music" aria-label="Screenshot of the music collection UI"><img class="project__screenshot" src="https://res.cloudinary.com/dwkdn6dyv/image/upload/v1792470303/Screenshot_2026-10-20_094815_mrqaxs.png" alt="Dark music collection interface showing artist cards for Eminem, Kendrick Lamar, and Michael Jackson" loading="lazy"></div></article>
+        <article class="project reveal project--text"><div><div class="project__index">06 — 2026</div><h3>Business Card — Client Work</h3><p><strong>Goal:</strong> Create a clear, memorable business card for a local client.<br><strong>Designed:</strong> Layout, typography, and color system, then prepared print-ready files.<br><strong>Delivery:</strong> One client delivery, plus two additional designs for other businesses.</p><div class="project__tags"><span class="tag">Print Design</span><span class="tag">Branding</span></div></div></article>
+      </div>
+    </section>
 
-<script>
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-</script>
+    <section class="section" id="services">
+      <div class="services">
+        <div class="services__intro"><div><div class="kicker reveal">03 / Services I offer</div><h2 class="reveal" style="margin-top: 1.5rem;">Things I can<br>build for you.</h2></div><p class="reveal">Small businesses and local clients get the same care as any bigger brief — scoped clearly, designed in Figma, built fast, and shipped on time.</p></div>
+        <div class="service-grid">
+          <article class="service reveal"><div class="service__number">01</div><h3>Web Design</h3><p>Clean, responsive websites for small businesses — from first concept to a live, working site.</p></article>
+          <article class="service reveal"><div class="service__number">02</div><h3>UI/UX Design</h3><p>Figma-first interfaces: landing pages, dashboards, app screens, and clickable prototypes.</p></article>
+          <article class="service reveal"><div class="service__number">03</div><h3>Landing Pages</h3><p>Focused single pages that explain your offer clearly and turn visitors into enquiries.</p></article>
+          <article class="service reveal"><div class="service__number">04</div><h3>Portfolio Sites</h3><p>Personal sites that present your work, your story, and your links the way they deserve.</p></article>
+          <article class="service reveal"><div class="service__number">05</div><h3>Front-end Builds</h3><p>Hand-coded HTML/CSS/JS with smooth animations, responsive layouts, and fast load times.</p></article>
+          <article class="service reveal"><div class="service__number">06</div><h3>Print &amp; Branding</h3><p>Business cards, menus, and flyers — print-ready files with a consistent, considered look.</p></article>
+        </div>
+        <div class="process">
+          <div class="process__step reveal"><b>01</b><strong>Brief</strong><p>A short call or chat about your goals, audience, and deadline.</p></div>
+          <div class="process__step reveal"><b>02</b><strong>Design</strong><p>Mockups in Figma, with revisions before a single line of code.</p></div>
+          <div class="process__step reveal"><b>03</b><strong>Build</strong><p>Hand-coded, responsive, and tested on phone and desktop.</p></div>
+          <div class="process__step reveal"><b>04</b><strong>Launch</strong><p>Deployed and handed over, with simple notes for updating content.</p></div>
+        </div>
+        <p class="services__note reveal">Not sure what you need? Send a message — I’ll suggest the smallest thing that solves it properly.</p>
+      </div>
+    </section>
 
+    <section class="section dark" id="contact">
+      <div class="contact"><div class="contact__copy"><div class="kicker reveal">04 / Contact</div><h2 class="reveal" style="margin-top: 1.5rem;">Got a project<br>worth building?</h2><p class="reveal">Tell me what you’re working on and what you need — I’ll get back to you within a day or two.</p></div><div class="contact__links reveal"><a class="contact__link magnetic" href="mailto:Vishudev.v.m@gmail.com"><span>Email</span><span>Vishudev.v.m@gmail.com ↗</span></a><a class="contact__link magnetic" href="https://github.com/Dev261052" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span>/Dev261052 ↗</span></a><a class="contact__link magnetic" href="https://instagram.com/vishhx4" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span>@vishhx4 ↗</span></a></div></div>
+    </section>
+  </main>
+
+  <footer><span>© 2026 Vishnu</span><span id="local-time">Chennai, IN</span><span>Built with intention</span></footer>
+
+  <script>
+    // Loader progress and reveal observer keep the page feeling alive without blocking content.
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const loader = document.querySelector('.loader');
+    const bar = document.querySelector('#loader-bar');
+    const percent = document.querySelector('#loader-percent');
+    if (!prefersReduced) {
+      let progress = 0;
+      const tick = setInterval(() => {
+        progress += Math.ceil(Math.random() * 12);
+        progress = Math.min(progress, 100);
+        bar.style.width = progress + '%';
+        percent.textContent = String(progress).padStart(2, '0') + '%';
+        if (progress === 100) { clearInterval(tick); setTimeout(() => loader.classList.add('is-done'), 250); }
+      }, 90);
+    } else loader.classList.add('is-done');
+    // Failsafe: never let the decorative loader block access to the portfolio.
+    window.setTimeout(() => loader?.classList.add('is-done'), 1800);
+
+    const revealObserver = new IntersectionObserver((entries) => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); }
+    }), { threshold: .14 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // Cursor-reactive ink field: subtle on purpose, and disabled for touch/reduced motion.
+    const ambient = document.querySelector('.ambient-field');
+    const orb = document.querySelector('.ambient-orb');
+    if (ambient && orb && !prefersReduced && matchMedia('(pointer: fine)').matches) {
+      let raf;
+      window.addEventListener('pointermove', (event) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const x = (event.clientX / innerWidth) * 100;
+          const y = (event.clientY / innerHeight) * 100;
+          document.documentElement.style.setProperty('--mx', `${x}%`);
+          document.documentElement.style.setProperty('--my', `${y}%`);
+          document.documentElement.style.setProperty('--orb-x', `${x}%`);
+          document.documentElement.style.setProperty('--orb-y', `${y}%`);
+          document.documentElement.style.setProperty('--shift-x', `${(x - 50) * .12}px`);
+          document.documentElement.style.setProperty('--shift-y', `${(y - 50) * .12}px`);
+        });
+      }, { passive: true });
+      window.addEventListener('scroll', () => {
+        document.documentElement.style.setProperty('--shift-y', `${Math.min(scrollY * .04, 28)}px`);
+      }, { passive: true });
+    }
+
+    // Live local-time readout in the footer, small "alive" detail.
+    const timeEl = document.getElementById('local-time');
+    if (timeEl) {
+      const fmt = () => new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+      const tickTime = () => { timeEl.textContent = `Chennai, India — ${fmt()} IST`; };
+      tickTime();
+      setInterval(tickTime, 15000);
+    }
+
+    // Small magnetic pull for links, disabled on touch devices and reduced motion.
+    if (!prefersReduced && matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.magnetic').forEach(el => {
+        el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .12}px, ${(e.clientY - r.top - r.height / 2) * .12}px)`; });
+        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      });
+    }
+  </script>
 </body>
 </html>
